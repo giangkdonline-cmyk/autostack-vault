@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AutoStack AI — Free Workflow Vault & $0 AI Automation Stack</title>
+<meta name="description" content="Download 100% live-tested, 1-click Make.com & n8n AI automation blueprints for $0. No fluff, no broken templates." />
+<style>
+  :root {
+    --bg: #F8FAFC;
+    --card: #FFFFFF;
+    --dark: #0F172A;
+    --muted: #475569;
+    --border: #E2E8F0;
+    --green: #10B981;
+    --green-dark: #047857;
+    --blue: #0EA5E9;
+    --purple: #7C3AED;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
+    background-color: var(--bg);
+    background-image: radial-gradient(#CBD5E1 1.2px, transparent 1.2px);
+    background-size: 24px 24px;
+    color: var(--dark);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 28px 16px 64px; }
+
+  /* Header */
+  .hero {
+    background: var(--dark); color: #FFFFFF; border-radius: 24px;
+    padding: 32px 24px; text-align: center;
+    border: 2px solid #1E293B;
+    box-shadow: 0 20px 50px rgba(15,23,42,0.18);
+    margin-bottom: 24px;
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(16,185,129,0.16); color: #34D399;
+    border: 1px solid rgba(16,185,129,0.4);
+    padding: 6px 14px; border-radius: 999px;
+    font-size: 13px; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #10B981; box-shadow: 0 0 8px #10B981; }
+  .hero h1 { font-size: 30px; font-weight: 900; line-height: 1.15; margin-bottom: 10px; }
+  .hero p { font-size: 15px; color: #CBD5E1; max-width: 520px; margin: 0 auto 20px; }
+  .cta-primary {
+    display: inline-block; width: 100%; max-width: 380px;
+    background: linear-gradient(135deg, #10B981, #059669);
+    color: #0F172A; font-weight: 900; font-size: 16px; text-decoration: none;
+    padding: 15px 22px; border-radius: 14px;
+    box-shadow: 0 10px 26px rgba(16,185,129,0.35);
+    transition: transform 0.15s ease;
+  }
+  .cta-primary:hover { transform: translateY(-2px); }
+
+  /* Section Titles */
+  .sec-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin: 28px 0 14px;
+  }
+  .sec-head h2 { font-size: 19px; font-weight: 900; letter-spacing: -0.2px; }
+  .sec-badge {
+    background: #ECFDF5; color: var(--green-dark); border: 1px solid #A7F3D0;
+    font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+  }
+
+  /* Kit Cards */
+  .kit-grid { display: flex; flex-direction: column; gap: 14px; }
+  .kit-card {
+    background: var(--card); border: 1.5px solid var(--border); border-radius: 18px;
+    padding: 18px 20px; box-shadow: 0 8px 24px rgba(15,23,42,0.05);
+  }
+  .kit-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+  .kit-num { font-size: 12px; font-weight: 900; color: #64748B; text-transform: uppercase; letter-spacing: 0.6px; }
+  .tag-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tag {
+    font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+    background: #F1F5F9; color: #334155;
+  }
+  .tag.green { background: #DCFCE7; color: #15803D; }
+  .tag.purple { background: #F3E8FF; color: #7E22CE; }
+  .tag.blue { background: #E0F2FE; color: #0369A1; }
+  .kit-card h3 { font-size: 18px; font-weight: 800; margin-bottom: 6px; }
+  .kit-card p { font-size: 14px; color: var(--muted); margin-bottom: 14px; }
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn {
+    flex: 1; min-width: 140px; text-align: center; text-decoration: none;
+    font-size: 14px; font-weight: 800; padding: 11px 14px; border-radius: 11px;
+  }
+  .btn-dl { background: var(--dark); color: #FFFFFF; }
+  .btn-yt { background: #F1F5F9; color: var(--dark); border: 1px solid #CBD5E1; }
+
+  /* Tool Stack Cards */
+  .tool-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 560px) { .tool-grid { grid-template-columns: 1fr; } }
+  .tool-card {
+    background: var(--card); border: 1.5px solid var(--border); border-radius: 16px;
+    padding: 16px 18px; display: flex; flex-direction: column; justify-content: space-between;
+    box-shadow: 0 6px 18px rgba(15,23,42,0.04);
+  }
+  .tool-card h3 { font-size: 16px; font-weight: 900; margin-bottom: 4px; }
+  .tool-card p { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+  .tool-btn {
+    display: block; text-align: center; text-decoration: none;
+    background: #ECFDF5; color: var(--green-dark); border: 1.5px solid #6EE7B7;
+    font-size: 13px; font-weight: 900; padding: 9px 12px; border-radius: 10px;
+  }
+
+  /* Footer */
+  .footer {
+    margin-top: 34px; text-align: center; font-size: 12px; color: #64748B;
+    border-top: 1px solid var(--border); padding-top: 20px;
+  }
+  .footer a { color: #334155; font-weight: 700; text-decoration: none; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="pill"><span class="dot"></span>100% Live-Tested • $0 Blueprints</div>
+      <h1>AutoStack AI<br/>Free Workflow Vault</h1>
+      <p>Every Make.com &amp; n8n workflow from the YouTube channel — live-tested, zero fluff, ready to import in 60 seconds.</p>
+      <a class="cta-primary" href="https://giangs-newsletter-bbec82.beehiiv.com" target="_blank" rel="noopener">
+        🎁 Get Weekly New Blueprints Free →
+      </a>
+    </header>
+
+    <div class="sec-head">
+      <h2>📦 Free Tested Workflow Kits</h2>
+      <span class="sec-badge">4 Kits Live</span>
+    </div>
+
+    <div class="kit-grid">
+      <article class="kit-card">
+        <div class="kit-top">
+          <span class="kit-num">Kit #04 • Latest</span>
+          <div class="tag-row"><span class="tag green">n8n</span><span class="tag blue">0.398s Groq OCR</span><span class="tag">$0</span></div>
+        </div>
+        <h3>$0 AI Receipt Scanner Agent (OCR + Math Check)</h3>
+        <p>Reads any receipt photo in 0.398s using Groq Free Vision (Qwen 3.8 27B), verifies subtotal + tax = total automatically, and logs to Google Sheets + Telegram.</p>
+        <div class="btn-row">
+          <a class="btn btn-dl" href="https://drive.google.com/file/d/1lDYTDY-ADuRbT_8PV4eYOrv8J69xz9oM/view?usp=drivesdk" target="_blank" rel="noopener">⬇️ Download Kit #04</a>
+          <a class="btn btn-yt" href="https://youtu.be/r7Yk8vrCOt8" target="_blank" rel="noopener">▶️ Watch Walkthrough</a>
+        </div>
+      </article>
+
+      <article class="kit-card">
+        <div class="kit-top">
+          <span class="kit-num">Kit #03</span>
+          <div class="tag-row"><span class="tag purple">Make.com</span><span class="tag green">11 Ops / Day</span><span class="tag">$0</span></div>
+        </div>
+        <h3>$0 7 AM Telegram Morning Briefing Bot</h3>
+        <p>Sends local weather, live BTC &amp; Gold big-move alerts, viral social trends, and your industry news every morning. Adapts to any country in 10 seconds.</p>
+        <div class="btn-row">
+          <a class="btn btn-dl" href="https://drive.google.com/file/d/1m7tM1Q1Newah-3wBVqzb4QdAI0W8Zw8I/view?usp=sharing" target="_blank" rel="noopener">⬇️ Download Kit #03</a>
+          <a class="btn btn-yt" href="https://youtu.be/ZdrBleCgiYk" target="_blank" rel="noopener">▶️ Watch Walkthrough</a>
+        </div>
+      </article>
+
+      <article class="kit-card">
+        <div class="kit-top">
+          <span class="kit-num">Kit #02</span>
+          <div class="tag-row"><span class="tag purple">Make.com</span><span class="tag green">13 Ops / Week</span><span class="tag">beehiiv</span></div>
+        </div>
+        <h3>$0 Anti-Slop AI Newsletter Engine</h3>
+        <p>Batches 4 verified anti-block AI RSS feeds, pulls full articles via free Jina Reader, and writes a clean Google Doc ready for beehiiv Free.</p>
+        <div class="btn-row">
+          <a class="btn btn-dl" href="https://drive.google.com/file/d/1qs2dpaIJ7gUKehvd8LEzNgZYcg7QXvZr/view?usp=drivesdk" target="_blank" rel="noopener">⬇️ Download Kit #02</a>
+          <a class="btn btn-yt" href="https://youtu.be/IP5-lXiE8T4" target="_blank" rel="noopener">▶️ Watch Walkthrough</a>
+        </div>
+      </article>
+
+      <article class="kit-card">
+        <div class="kit-top">
+          <span class="kit-num">Kit #01</span>
+          <div class="tag-row"><span class="tag green">n8n</span><span class="tag blue">Python $0</span><span class="tag">Sheets</span></div>
+        </div>
+        <h3>YouTube Outlier &amp; Niche Radar Agent</h3>
+        <p>Scans any YouTube niche every Monday, calculates exact outlier ratios against the median (&gt;= 1.8x), and saves breakout videos straight to Google Sheets.</p>
+        <div class="btn-row">
+          <a class="btn btn-dl" href="https://drive.google.com/file/d/1bTFvEQdQdq_gsTL4PP_y2dL8NwFEQt25/view?usp=drivesdk" target="_blank" rel="noopener">⬇️ Download Kit #01</a>
+          <a class="btn btn-yt" href="https://youtu.be/8G8r_kYNovU" target="_blank" rel="noopener">▶️ Watch Walkthrough</a>
+        </div>
+      </article>
+    </div>
+
+    <div class="sec-head">
+      <h2>🛠️ My $0 AI Automation Starter Stack</h2>
+      <span class="sec-badge">Free Tiers</span>
+    </div>
+
+    <div class="tool-grid">
+      <div class="tool-card">
+        <div>
+          <h3>🟣 Make.com</h3>
+          <p>Visual no-code automation. Start free with 1,000 operations/month — powers Kits #02 &amp; #03.</p>
+        </div>
+        <a class="tool-btn" href="https://www.make.com/en/register?pc=autostackflow" target="_blank" rel="noopener">Start Make.com Free →</a>
+      </div>
+
+      <div class="tool-card">
+        <div>
+          <h3>🐝 beehiiv</h3>
+          <p>Best creator newsletter platform. Free up to 2,500 subscribers + 20% off upgrades.</p>
+        </div>
+        <a class="tool-btn" href="https://www.beehiiv.com/?via=giang-tran" target="_blank" rel="noopener">Start beehiiv Free →</a>
+      </div>
+
+      <div class="tool-card">
+        <div>
+          <h3>⚡ n8n</h3>
+          <p>Open-source AI Agent engine. Self-host locally for $0 or use n8n Cloud for 1-click HTTPS webhooks.</p>
+        </div>
+        <a class="tool-btn" href="https://n8n.io" target="_blank" rel="noopener">Try n8n →</a>
+      </div>
+
+      <div class="tool-card">
+        <div>
+          <h3>🧠 Groq Free Vision API</h3>
+          <p>Ultra-fast 0.39s Vision OCR (Qwen 3.8 27B) &amp; LLM inference — free tier, no credit card needed.</p>
+        </div>
+        <a class="tool-btn" href="https://console.groq.com/keys" target="_blank" rel="noopener">Get Free API Key →</a>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <p><a href="https://www.youtube.com/@autostackworkflows" target="_blank" rel="noopener">YouTube @autostackworkflows</a> • <a href="https://giangs-newsletter-bbec82.beehiiv.com" target="_blank" rel="noopener">Newsletter</a></p>
+      <p style="margin-top:8px;">Disclosure: Some tool links above (Make.com and beehiiv) are affiliate links. If you sign up through them, I may earn a commission at no extra cost to you — helping keep every tested workflow blueprint 100% free.</p>
+    </footer>
+  </div>
+</body>
+</html>
