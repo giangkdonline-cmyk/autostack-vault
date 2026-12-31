@@ -1,0 +1,210 @@
+{
+  "name": "AutoStack AI — $0 Receipt Expense Scanner Agent (n8n + Groq Vision)",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "AutoStack AI — $0 Receipt Scanner",
+        "formDescription": "Upload any receipt photo (.jpg, .png, .webp). Groq Free Vision (Llama 4 Scout) extracts every field & math-checks the total in under 1 second.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Receipt Photo",
+              "fieldType": "file",
+              "acceptFileTypes": ".jpg,.jpeg,.png,.webp",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Optional Note",
+              "placeholder": "e.g. Client lunch / Business expense"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-form-trigger",
+      "name": "1A. Upload Receipt (Local & Cloud)",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [120, 220],
+      "webhookId": "autostack-receipt-scanner"
+    },
+    {
+      "parameters": {
+        "updates": ["message"],
+        "additionalFields": {
+          "download": true
+        }
+      },
+      "id": "node-tg-trigger",
+      "name": "1B. Telegram Photo (n8n Cloud)",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "position": [120, 440],
+      "disabled": true,
+      "notes": "Enable this trigger on n8n Cloud (or HTTPS server) to snap & send receipt photos directly from Telegram."
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cfg-key",
+              "name": "groq_api_key",
+              "value": "PASTE_YOUR_GROQ_API_KEY_HERE",
+              "type": "string"
+            },
+            {
+              "id": "cfg-model",
+              "name": "groq_model",
+              "value": "qwen/qwen3.8-27b",
+              "type": "string"
+            },
+            {
+              "id": "cfg-curr",
+              "name": "default_currency",
+              "value": "USD",
+              "type": "string"
+            },
+            {
+              "id": "cfg-tg-token",
+              "name": "telegram_bot_token",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "cfg-tg-chat",
+              "name": "telegram_chat_id",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "node-config",
+      "name": "2. Agent Config ($0 Groq Key)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [400, 320]
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first();\nconst binary = item.binary || {};\nconst binaryKeys = Object.keys(binary);\nif (binaryKeys.length === 0) {\n  throw new Error('No receipt photo detected. Upload a JPG/PNG/WEBP receipt first.');\n}\n\nconst key = binaryKeys[0];\nconst meta = binary[key];\nconst mimeType = meta.mimeType || 'image/png';\nconst buffer = await this.helpers.getBinaryDataBuffer(0, key);\nconst dataUrl = `data:${mimeType};base64,${buffer.toString('base64')}`;\n\nconst defaultCurrency = item.json.default_currency || 'USD';\nconst userNote = item.json['Optional Note'] || item.json.message?.caption || '';\n\nconst prompt = [\n  'You are an expert bookkeeping OCR agent. Extract all receipt fields into STRICT JSON.',\n  'Return ONLY a valid JSON object with these exact keys:',\n  '- date: string (YYYY-MM-DD, or empty string if missing)',\n  '- vendor: string (merchant/store name)',\n  '- category: string (MUST be one of: Food & Drink, Software & SaaS, Travel, Office Supplies, Utilities, Marketing, Other)',\n  `- currency: string (3-letter ISO code, default ${defaultCurrency})`,\n  '- subtotal: number (0 if not listed)',\n  '- tax: number (0 if not listed)',\n  '- total: number (final amount paid)',\n  '- payment_method: string (e.g. Visa ****4821, Cash, Bank Transfer, or Unknown)',\n  '- items_summary: string (concise comma-separated list of top items)',\n  '- confidence: string (HIGH, MEDIUM, or LOW)'\n].join('\\n');\n\nconst groqPayload = {\n  model: item.json.groq_model || 'qwen/qwen3.8-27b',\n  temperature: 0.1,\n  response_format: { type: 'json_object' },\n  messages: [\n    {\n      role: 'user',\n      content: [\n        { type: 'text', text: prompt },\n        { type: 'image_url', image_url: { url: dataUrl } }\n      ]\n    }\n  ]\n};\n\nreturn [{\n  json: {\n    groq_api_key: item.json.groq_api_key,\n    telegram_bot_token: item.json.telegram_bot_token || '',\n    telegram_chat_id: item.json.telegram_chat_id || String(item.json.message?.chat?.id || ''),\n    file_name: meta.fileName || 'receipt',\n    mime_type: mimeType,\n    user_note: userNote,\n    groqPayload\n  }\n}];"
+      },
+      "id": "node-build-payload",
+      "name": "3. Prepare Receipt Base64",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [660, 320]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.groq_api_key }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.groqPayload) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "node-groq-vision",
+      "name": "4. Groq Vision OCR ($0 API)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [920, 320]
+    },
+    {
+      "parameters": {
+        "jsCode": "const res = $input.first().json;\nconst prev = $('3. Prepare Receipt Base64').first().json;\n\nconst rawText = res?.choices?.[0]?.message?.content || '{}';\nconst cleaned = rawText.replace(/^```json\\s*/i, '').replace(/```$/i, '').trim();\nlet parsed = {};\ntry {\n  parsed = JSON.parse(cleaned);\n} catch (e) {\n  throw new Error('Model did not return valid JSON: ' + rawText.slice(0, 200));\n}\n\nconst num = (v) => {\n  const n = Number(String(v ?? 0).replace(/[^0-9.-]/g, ''));\n  return Number.isFinite(n) ? Number(n.toFixed(2)) : 0;\n};\n\nconst subtotal = num(parsed.subtotal);\nconst tax = num(parsed.tax);\nconst total = num(parsed.total);\nconst mathDiff = Math.abs((subtotal + tax) - total);\nconst mathCheck = (subtotal > 0 && mathDiff <= 0.05) ? 'VERIFIED' : (subtotal === 0 && total > 0 ? 'TOTAL_ONLY' : 'CHECK_MATH');\n\nconst date = parsed.date || new Date().toISOString().slice(0, 10);\nconst vendor = parsed.vendor || 'Unknown Vendor';\nconst category = parsed.category || 'Other';\nconst currency = (parsed.currency || 'USD').toUpperCase();\nconst payment_method = parsed.payment_method || 'Unknown';\nconst items_summary = parsed.items_summary || '';\nconst confidence = parsed.confidence || 'MEDIUM';\nconst processed_at = new Date().toISOString();\n\nconst telegram_reply = [\n  `✅ Receipt Logged (${mathCheck})`,\n  `🏪 Vendor: ${vendor}`,\n  `📅 Date: ${date}`,\n  `🏷️ Category: ${category}`,\n  `💵 Total: ${total.toFixed(2)} ${currency} (Tax: ${tax.toFixed(2)})`,\n  `💳 Payment: ${payment_method}`,\n  items_summary ? `🧾 Items: ${items_summary}` : ''\n].filter(Boolean).join('\\n');\n\nreturn [{\n  json: {\n    date,\n    vendor,\n    category,\n    subtotal,\n    tax,\n    total,\n    currency,\n    payment_method,\n    items_summary,\n    math_check: mathCheck,\n    confidence,\n    note: prev.user_note || '',\n    file_name: prev.file_name,\n    processed_at,\n    telegram_bot_token: prev.telegram_bot_token,\n    telegram_chat_id: prev.telegram_chat_id,\n    telegram_reply\n  }\n}];"
+      },
+      "id": "node-parse-validate",
+      "name": "5. Parse & Math-Check JSON",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1180, 320]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Expenses",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "node-gsheets",
+      "name": "6. Save to Google Sheets Tracker",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [1460, 220],
+      "disabled": true,
+      "notes": "Enable after connecting your Google Sheets credential and importing expense_tracker_template.csv as a tab named 'Expenses'."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.telegram.org/bot{{ $json.telegram_bot_token }}/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ chat_id: $json.telegram_chat_id, text: $json.telegram_reply }) }}",
+        "options": {}
+      },
+      "id": "node-tg-reply",
+      "name": "7. Send Telegram Confirmation",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1460, 440],
+      "disabled": true,
+      "notes": "Enable after adding telegram_bot_token and telegram_chat_id in Node 2."
+    }
+  ],
+  "connections": {
+    "1A. Upload Receipt (Local & Cloud)": {
+      "main": [[{"node": "2. Agent Config ($0 Groq Key)", "type": "main", "index": 0}]]
+    },
+    "1B. Telegram Photo (n8n Cloud)": {
+      "main": [[{"node": "2. Agent Config ($0 Groq Key)", "type": "main", "index": 0}]]
+    },
+    "2. Agent Config ($0 Groq Key)": {
+      "main": [[{"node": "3. Prepare Receipt Base64", "type": "main", "index": 0}]]
+    },
+    "3. Prepare Receipt Base64": {
+      "main": [[{"node": "4. Groq Vision OCR ($0 API)", "type": "main", "index": 0}]]
+    },
+    "4. Groq Vision OCR ($0 API)": {
+      "main": [[{"node": "5. Parse & Math-Check JSON", "type": "main", "index": 0}]]
+    },
+    "5. Parse & Math-Check JSON": {
+      "main": [[
+        {"node": "6. Save to Google Sheets Tracker", "type": "main", "index": 0},
+        {"node": "7. Send Telegram Confirmation", "type": "main", "index": 0}
+      ]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

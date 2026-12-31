@@ -1,0 +1,2 @@
+date,vendor,category,subtotal,tax,total,currency,payment_method,items_summary,math_check,confidence,note,file_name,processed_at
+2026-12-30,Blue Bottle Coffee,Food & Drink,40.25,3.47,43.72,USD,VISA **** 4821,"Iced Oat Latte, Avocado Toast, Single Origin Beans",VERIFIED,HIGH,Client coffee meeting,sample_receipt_test.png,2026-12-30T08:45:00Z
