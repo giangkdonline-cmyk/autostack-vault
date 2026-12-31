@@ -132,6 +132,38 @@
   }
   .tool-btn:hover { background: var(--accent); color: var(--accent-fg); }
 
+  .req-card {
+    margin-top: 28px;
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.12), rgba(27, 35, 54, 0.96));
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    border-radius: var(--radius-lg);
+    padding: 24px 22px;
+  }
+  .req-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+  .req-top h3 { font-size: 18px; font-weight: 700; }
+  .req-card p { font-size: 14px; color: var(--fg-muted); margin-bottom: 16px; }
+  .req-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .req-tab {
+    flex: 1; min-width: 180px; padding: 11px 16px; border-radius: var(--radius-sm);
+    border: 1px solid var(--border); background: var(--surface); color: var(--fg);
+    font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.18s ease;
+  }
+  .req-tab.active { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 700; }
+  .req-tab.bug.active { background: #F59E0B; color: #0F172A; border-color: #F59E0B; }
+  .req-form { display: none; flex-direction: column; gap: 10px; margin-top: 12px; }
+  .req-form.open { display: flex; }
+  .req-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 600px) { .req-row { grid-template-columns: 1fr; } }
+  .req-field {
+    width: 100%; padding: 10px 13px; border-radius: var(--radius-sm);
+    border: 1px solid var(--border); background: var(--bg); color: var(--fg);
+    font-family: inherit; font-size: 14px; outline: none;
+  }
+  .req-field:focus { border-color: var(--accent); }
+  textarea.req-field { min-height: 78px; resize: vertical; }
+  .req-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .req-msg { font-size: 13px; color: #4ADE80; font-weight: 600; min-height: 18px; }
+
   .footer { margin-top: 40px; text-align: center; font-size: 12px; color: #64748B; border-top: 1px solid rgba(71, 85, 105, 0.45); padding-top: 22px; }
 </style>
 </head>
@@ -266,6 +298,34 @@
       </div>
     </div>
 
+    <section class="req-card" aria-labelledby="req-heading">
+      <div class="req-top">
+        <h3 id="req-heading">Request a $0 Workflow or Report a Broken Kit</h3>
+        <span class="sec-badge mono">Living Kit Guarantee</span>
+      </div>
+      <p>Hit an API deprecation (like a 404 model ID) or want a custom $0 workflow stress-tested next? Submit below — broken kits get patched fast.</p>
+      <div class="req-tabs">
+        <button type="button" class="req-tab" id="tab-req">✨ Request a $0 Workflow</button>
+        <button type="button" class="req-tab bug" id="tab-bug">🛠️ Report a Broken Kit</button>
+      </div>
+      <div class="req-form" id="req-form">
+        <div class="req-row">
+          <select class="req-field" id="req-select-1" aria-label="Category or Kit"></select>
+          <select class="req-field" id="req-select-2" aria-label="Platform">
+            <option value="n8n">Platform: n8n ($0 Self-Host / Cloud)</option>
+            <option value="Make.com">Platform: Make.com (Free Tier)</option>
+            <option value="Either">Platform: Whichever is $0 &amp; simpler</option>
+          </select>
+        </div>
+        <textarea class="req-field" id="req-details" placeholder="Describe the workflow you want built or paste the error code you hit..."></textarea>
+        <div class="req-actions">
+          <a class="btn btn-dl" id="btn-submit-gh" href="https://github.com/giangkdonline-cmyk/autostack-vault/issues/new" target="_blank" rel="noopener">Submit Request (1-Click GitHub) →</a>
+          <button type="button" class="btn btn-yt" id="btn-copy-req">Copy to Paste in YouTube / Email</button>
+        </div>
+        <div class="req-msg" id="req-msg"></div>
+      </div>
+    </section>
+
     <footer class="footer">
       <p>Disclosure: Make.com and beehiiv links above are affiliate links — signing up through them supports AutoStack AI at no extra cost to you.</p>
     </footer>
@@ -307,6 +367,71 @@
     activeFilter = b.dataset.filter;
     applyFilter();
   }));
+
+  // Request a $0 Workflow / Report Broken Kit
+  (function initFeedback() {
+    const tabReq = document.getElementById('tab-req');
+    const tabBug = document.getElementById('tab-bug');
+    const form = document.getElementById('req-form');
+    const sel1 = document.getElementById('req-select-1');
+    const sel2 = document.getElementById('req-select-2');
+    const details = document.getElementById('req-details');
+    const btnGh = document.getElementById('btn-submit-gh');
+    const btnCopy = document.getElementById('btn-copy-req');
+    const msg = document.getElementById('req-msg');
+    if (!tabReq || !tabBug) return;
+
+    let mode = 'request';
+    const REQ_OPTS = [
+      'Pillar: Money & Invoices',
+      'Pillar: Inbox & Client Leads',
+      'Pillar: Ops & Telegram/Slack Alerts',
+      'Pillar: Content & Research'
+    ];
+    const BUG_OPTS = [
+      'Kit #06 — AI Lead-Intake & Proposal Agent',
+      'Kit #05 — AI Gmail Triage & Auto-Draft Agent',
+      'Kit #04 — AI Receipt Scanner Agent',
+      'Kit #03 — 7 AM Telegram Morning Briefing',
+      'Kit #02 — Anti-Slop AI Newsletter Engine',
+      'Kit #01 — YouTube Outlier & Niche Radar'
+    ];
+
+    function buildPayload() {
+      const tag = mode === 'bug' ? '[BROKEN KIT]' : '[WORKFLOW REQUEST]';
+      const title = `${tag} ${sel1.value} (${sel2.value})`;
+      const body = `${tag}\nItem: ${sel1.value}\nPlatform: ${sel2.value}\nDetails:\n${(details.value || '').trim() || '(describe your workflow or error here)'}`;
+      btnGh.href = `https://github.com/giangkdonline-cmyk/autostack-vault/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+      return body;
+    }
+
+    function openMode(next) {
+      mode = next;
+      tabReq.classList.toggle('active', mode === 'request');
+      tabBug.classList.toggle('active', mode === 'bug');
+      form.classList.add('open');
+      sel1.innerHTML = (mode === 'bug' ? BUG_OPTS : REQ_OPTS).map(o => `<option value="${o}">${o}</option>`).join('');
+      details.placeholder = mode === 'bug'
+        ? 'Paste the node name & error code (e.g., Node 5 HTTP 404 or Gmail OAuth mismatch)...'
+        : 'Describe the repetitive task costing you 3+ hrs/week (e.g., Auto-chase unpaid invoices in Google Sheets)...';
+      btnGh.textContent = mode === 'bug' ? 'Submit Bug Report (1-Click GitHub) →' : 'Submit Request (1-Click GitHub) →';
+      msg.textContent = '';
+      buildPayload();
+    }
+
+    tabReq.addEventListener('click', () => openMode('request'));
+    tabBug.addEventListener('click', () => openMode('bug'));
+    [sel1, sel2, details].forEach(el => el.addEventListener('input', buildPayload));
+    btnCopy.addEventListener('click', async () => {
+      const text = buildPayload();
+      try {
+        await navigator.clipboard.writeText(text);
+        msg.textContent = '✅ Copied! Paste into any AutoStack AI YouTube comment or reply to our newsletter email.';
+      } catch {
+        msg.textContent = 'Select and copy your request, or use the 1-Click GitHub button.';
+      }
+    });
+  })();
 </script>
 </body>
 </html>
