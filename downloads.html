@@ -5,225 +5,250 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="robots" content="noindex, nofollow" />
 <title>AutoStack AI — Unlocked Subscriber Vault</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
 <style>
   :root {
-    --bg: #F8FAFC;
-    --card: #FFFFFF;
-    --dark: #0F172A;
-    --muted: #475569;
-    --border: #E2E8F0;
-    --green: #10B981;
-    --green-dark: #047857;
+    --bg: #0F172A;
+    --surface: #1B2336;
+    --surface-hover: #222C42;
+    --muted-bg: #272F42;
+    --fg: #F8FAFC;
+    --fg-muted: #94A3B8;
+    --border: #334155;
+    --border-strong: #475569;
+    --accent: #22C55E;
+    --accent-fg: #052E16;
+    --radius-lg: 20px;
+    --radius-md: 14px;
+    --radius-sm: 10px;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
+    font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     background-color: var(--bg);
-    background-image: radial-gradient(#CBD5E1 1.2px, transparent 1.2px);
-    background-size: 24px 24px;
-    color: var(--dark);
-    line-height: 1.5;
+    background-image:
+      radial-gradient(circle at 50% -10%, rgba(34, 197, 94, 0.18), transparent 50%),
+      radial-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+    background-size: 100% 100%, 26px 26px;
+    color: var(--fg);
+    line-height: 1.55;
   }
-  .wrap { max-width: 720px; margin: 0 auto; padding: 28px 16px 64px; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 32px 18px 72px; }
 
   .hero {
-    background: linear-gradient(135deg, #064E3B, #0F172A); color: #FFFFFF; border-radius: 24px;
-    padding: 30px 24px; text-align: center;
-    border: 2px solid #10B981;
-    box-shadow: 0 20px 50px rgba(16,185,129,0.2);
-    margin-bottom: 24px;
+    background: linear-gradient(135deg, rgba(6, 78, 59, 0.55), rgba(15, 23, 42, 0.96));
+    border: 1.5px solid var(--accent);
+    border-radius: var(--radius-lg);
+    padding: 32px 26px;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+    margin-bottom: 28px;
   }
-  .pill {
+  .status-pill {
     display: inline-flex; align-items: center; gap: 8px;
-    background: #10B981; color: #0F172A;
+    background: var(--accent); color: var(--accent-fg);
     padding: 6px 14px; border-radius: 999px;
-    font-size: 12px; font-weight: 900; letter-spacing: 0.6px; text-transform: uppercase;
-    margin-bottom: 12px;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+    margin-bottom: 14px;
   }
-  .hero h1 { font-size: 28px; font-weight: 900; line-height: 1.18; margin-bottom: 8px; }
-  .hero p { font-size: 14px; color: #D1FAE5; max-width: 520px; margin: 0 auto; }
+  .hero h1 { font-size: clamp(26px, 4.5vw, 36px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; margin-bottom: 10px; }
+  .hero p { font-size: 15px; color: #D1FAE5; max-width: 540px; margin: 0 auto; }
 
-  .sec-head { display: flex; align-items: center; justify-content: space-between; margin: 26px 0 12px; }
-  .sec-head h2 { font-size: 19px; font-weight: 900; }
+  .sec-head { display: flex; align-items: center; justify-content: space-between; margin: 30px 0 14px; gap: 12px; }
+  .sec-title { display: inline-flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; }
   .sec-badge {
-    background: #ECFDF5; color: var(--green-dark); border: 1px solid #A7F3D0;
-    font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+    background: var(--muted-bg); color: #4ADE80; border: 1px solid rgba(34, 197, 94, 0.3);
+    font-size: 12px; font-weight: 600; padding: 4px 12px; border-radius: 999px; white-space: nowrap;
   }
-  .filter-bar { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .filter-bar { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+  .search-wrap { position: relative; flex: 1; min-width: 210px; }
+  .search-ico { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--fg-muted); pointer-events: none; }
   .search-input {
-    flex: 1; min-width: 180px; padding: 10px 14px; border-radius: 12px;
-    border: 1.5px solid #CBD5E1; background: #FFFFFF; font-size: 14px; font-weight: 600;
-    color: var(--dark); outline: none;
+    width: 100%; padding: 11px 14px 11px 40px; border-radius: var(--radius-sm);
+    border: 1px solid var(--border); background: var(--surface); color: var(--fg);
+    font-family: inherit; font-size: 14px; outline: none;
   }
-  .search-input:focus { border-color: var(--green); }
+  .search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.18); }
+  .f-group { display: inline-flex; gap: 6px; }
   .f-btn {
-    padding: 9px 14px; border-radius: 11px; border: 1.5px solid #CBD5E1;
-    background: #FFFFFF; font-size: 13px; font-weight: 800; color: var(--muted); cursor: pointer;
+    padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+    background: var(--surface); color: var(--fg-muted); font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
   }
-  .f-btn.active { background: var(--dark); color: #FFFFFF; border-color: var(--dark); }
-  .kit-card.pinned { border: 2.5px solid var(--green); box-shadow: 0 12px 32px rgba(16,185,129,0.22); order: -1; }
-  .pin-banner { display: inline-block; background: #10B981; color: #0F172A; font-size: 11px; font-weight: 900; padding: 3px 10px; border-radius: 999px; margin-bottom: 8px; }
+  .f-btn.active { background: var(--fg); color: var(--bg); border-color: var(--fg); }
 
-  .kit-grid { display: flex; flex-direction: column; gap: 14px; }
+  .kit-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
   .kit-card {
-    background: var(--card); border: 1.5px solid var(--border); border-radius: 18px;
-    padding: 18px 20px; box-shadow: 0 8px 24px rgba(15,23,42,0.05);
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
+    padding: 20px 22px; transition: border-color 0.2s, background 0.2s;
   }
-  .kit-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
-  .kit-num { font-size: 12px; font-weight: 900; color: #64748B; text-transform: uppercase; }
+  .kit-card:hover { border-color: var(--border-strong); background: var(--surface-hover); }
+  .kit-card.pinned {
+    border: 2px solid var(--accent);
+    background: linear-gradient(180deg, rgba(34, 197, 94, 0.1), var(--surface));
+    box-shadow: 0 0 32px rgba(34, 197, 94, 0.2);
+    order: -1;
+  }
+  .pin-banner {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--accent); color: var(--accent-fg);
+    font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+    padding: 4px 10px; border-radius: 999px; margin-bottom: 10px;
+  }
+  .kit-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  .kit-num { font-size: 12px; font-weight: 600; color: var(--fg-muted); text-transform: uppercase; }
   .tag-row { display: flex; gap: 6px; flex-wrap: wrap; }
-  .tag { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: #F1F5F9; color: #334155; }
-  .tag.green { background: #DCFCE7; color: #15803D; }
-  .tag.purple { background: #F3E8FF; color: #7E22CE; }
-  .tag.blue { background: #E0F2FE; color: #0369A1; }
-  .kit-card h3 { font-size: 18px; font-weight: 800; margin-bottom: 6px; }
-  .kit-card p { font-size: 14px; color: var(--muted); margin-bottom: 14px; }
+  .tag { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: var(--muted-bg); color: #CBD5E1; border: 1px solid rgba(148, 163, 184, 0.2); }
+  .tag.green { background: rgba(34, 197, 94, 0.14); color: #4ADE80; border-color: rgba(34, 197, 94, 0.35); }
+  .tag.purple { background: rgba(168, 85, 247, 0.14); color: #D8B4FE; border-color: rgba(168, 85, 247, 0.35); }
+  .tag.cyan { background: rgba(56, 189, 248, 0.14); color: #7DD3FC; border-color: rgba(56, 189, 248, 0.35); }
+  .kit-card h3 { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+  .kit-card p { font-size: 14px; color: var(--fg-muted); margin-bottom: 16px; }
   .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
   .btn {
-    flex: 1; min-width: 150px; text-align: center; text-decoration: none;
-    font-size: 14px; font-weight: 800; padding: 11px 14px; border-radius: 11px;
+    flex: 1; min-width: 156px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    text-decoration: none; font-size: 14px; font-weight: 600; padding: 11px 14px; border-radius: var(--radius-sm);
+    cursor: pointer; transition: all 0.18s ease;
   }
-  .btn-dl { background: #10B981; color: #0F172A; }
-  .btn-yt { background: #F1F5F9; color: var(--dark); border: 1px solid #CBD5E1; }
+  .btn-dl { background: var(--accent); color: var(--accent-fg); font-weight: 700; }
+  .btn-dl:hover { background: #4ADE80; }
+  .btn-yt { background: var(--muted-bg); color: var(--fg); border: 1px solid var(--border); }
+  .btn-yt:hover { border-color: var(--border-strong); background: #334155; }
 
-  .tool-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  @media (max-width: 560px) { .tool-grid { grid-template-columns: 1fr; } }
+  .tool-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  @media (max-width: 600px) { .tool-grid { grid-template-columns: 1fr; } }
   .tool-card {
-    background: var(--card); border: 1.5px solid var(--border); border-radius: 16px;
-    padding: 16px 18px; display: flex; flex-direction: column; justify-content: space-between;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
+    padding: 18px 20px; display: flex; flex-direction: column; justify-content: space-between;
   }
-  .tool-card h3 { font-size: 16px; font-weight: 900; margin-bottom: 4px; }
-  .tool-card p { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+  .tool-card h3 { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+  .tool-card p { font-size: 13px; color: var(--fg-muted); margin-bottom: 14px; }
   .tool-btn {
-    display: block; text-align: center; text-decoration: none;
-    background: #ECFDF5; color: var(--green-dark); border: 1.5px solid #6EE7B7;
-    font-size: 13px; font-weight: 900; padding: 9px 12px; border-radius: 10px;
+    display: inline-flex; align-items: center; justify-content: center; text-decoration: none;
+    background: rgba(34, 197, 94, 0.1); color: #4ADE80; border: 1px solid rgba(34, 197, 94, 0.35);
+    font-size: 13px; font-weight: 600; padding: 10px 12px; border-radius: var(--radius-sm);
   }
+  .tool-btn:hover { background: var(--accent); color: var(--accent-fg); }
 
-  .footer {
-    margin-top: 34px; text-align: center; font-size: 12px; color: #64748B;
-    border-top: 1px solid var(--border); padding-top: 20px;
-  }
+  .footer { margin-top: 40px; text-align: center; font-size: 12px; color: #64748B; border-top: 1px solid rgba(71, 85, 105, 0.45); padding-top: 22px; }
 </style>
 </head>
 <body>
   <div class="wrap">
     <header class="hero">
-      <div class="pill">✅ SUBSCRIBER VAULT UNLOCKED</div>
-      <h1>Your Free AutoStack AI<br/>Workflow Downloads</h1>
-      <p>Bookmark this private page — every new tested workflow from the channel is added here automatically.</p>
+      <div class="status-pill mono">SUBSCRIBER VAULT UNLOCKED</div>
+      <h1>Your Free AutoStack AI Downloads</h1>
+      <p>Bookmark this private page — every new live-tested blueprint from the channel is added here automatically.</p>
     </header>
 
     <div class="sec-head">
-      <h2>⬇️ Direct 1-Click Downloads (.zip)</h2>
-      <span class="sec-badge" id="kit-count">5 Kits Ready</span>
+      <h2 class="sec-title">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4ADE80" stroke-width="2.2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Direct 1-Click Downloads (.zip)
+      </h2>
+      <span class="sec-badge mono" id="kit-count">5 Kits Ready</span>
     </div>
 
     <div class="filter-bar">
-      <input class="search-input" id="search-box" type="search" placeholder="Search kits (e.g. gmail, receipt, telegram)..." />
-      <button class="f-btn active" data-filter="all">All</button>
-      <button class="f-btn" data-filter="n8n">n8n</button>
-      <button class="f-btn" data-filter="make">Make.com</button>
+      <div class="search-wrap">
+        <svg class="search-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input class="search-input" id="search-box" type="search" aria-label="Search downloads" placeholder="Search kits (gmail, receipt, telegram, outlier)..." />
+      </div>
+      <div class="f-group">
+        <button class="f-btn active" data-filter="all">All</button>
+        <button class="f-btn" data-filter="n8n">n8n</button>
+        <button class="f-btn" data-filter="make">Make.com</button>
+      </div>
     </div>
 
     <div class="kit-grid">
       <article class="kit-card" data-kit="05" data-platform="n8n">
         <div class="kit-top">
-          <span class="kit-num">Kit #05 • Latest</span>
-          <div class="tag-row"><span class="tag green">n8n</span><span class="tag blue">Gmail Drafts Only</span><span class="tag">$0</span></div>
+          <span class="kit-num mono">KIT #05 • LATEST</span>
+          <div class="tag-row mono"><span class="tag green">n8n</span><span class="tag cyan">Drafts Only</span><span class="tag">$0</span></div>
         </div>
         <h3>$0 AI Gmail Triage &amp; Auto-Draft Agent</h3>
         <p>Includes 9-node n8n JSON with built-in 10-second 4-email Test Mode, Stripe/PayPal Whitelist, Cold Pitch filter, and 5-minute SETUP_GUIDE.md.</p>
         <div class="btn-row">
-          <a class="btn btn-dl" href="https://drive.google.com/file/d/1nAV5un_gXXIdQm-fHZDWVeK8aVXjV2Lr/view?usp=drivesdk" target="_blank" rel="noopener">⬇️ Download Kit #05 (.zip)</a>
-          <a class="btn btn-yt" href="https://youtu.be/y39ag-TUHAc" target="_blank" rel="noopener">▶️ Setup Video</a>
+          <a class="btn btn-dl" href="https://drive.google.com/file/d/1nAV5un_gXXIdQm-fHZDWVeK8aVXjV2Lr/view?usp=drivesdk" target="_blank" rel="noopener">Download Kit #05 (.zip)</a>
+          <a class="btn btn-yt" href="https://youtu.be/y39ag-TUHAc" target="_blank" rel="noopener">Setup Video</a>
         </div>
       </article>
 
       <article class="kit-card" data-kit="04" data-platform="n8n">
         <div class="kit-top">
-          <span class="kit-num">Kit #04</span>
-          <div class="tag-row"><span class="tag green">n8n</span><span class="tag blue">0.398s Groq OCR</span><span class="tag">$0</span></div>
+          <span class="kit-num mono">KIT #04</span>
+          <div class="tag-row mono"><span class="tag green">n8n</span><span class="tag cyan">0.398s Groq OCR</span><span class="tag">$0</span></div>
         </div>
         <h3>$0 AI Receipt Scanner Agent (OCR + Math Check)</h3>
         <p>Includes 8-node n8n JSON, Google Sheets Expense Tracker CSV, sample test receipt PNG, and 5-minute SETUP_GUIDE.md.</p>
         <div class="btn-row">
-          <a class="btn btn-dl" href="https://drive.google.com/file/d/1lDYTDY-ADuRbT_8PV4eYOrv8J69xz9oM/view?usp=drivesdk" target="_blank" rel="noopener">⬇️ Download Kit #04 (.zip)</a>
-          <a class="btn btn-yt" href="https://youtu.be/r7Yk8vrCOt8" target="_blank" rel="noopener">▶️ Setup Video</a>
+          <a class="btn btn-dl" href="https://drive.google.com/file/d/1lDYTDY-ADuRbT_8PV4eYOrv8J69xz9oM/view?usp=drivesdk" target="_blank" rel="noopener">Download Kit #04 (.zip)</a>
+          <a class="btn btn-yt" href="https://youtu.be/r7Yk8vrCOt8" target="_blank" rel="noopener">Setup Video</a>
         </div>
       </article>
 
       <article class="kit-card" data-kit="03" data-platform="make">
         <div class="kit-top">
-          <span class="kit-num">Kit #03</span>
-          <div class="tag-row"><span class="tag purple">Make.com</span><span class="tag green">11 Ops / Day</span><span class="tag">$0</span></div>
+          <span class="kit-num mono">KIT #03</span>
+          <div class="tag-row mono"><span class="tag purple">Make.com</span><span class="tag green">11 Ops / Day</span><span class="tag">$0</span></div>
         </div>
         <h3>$0 7 AM Telegram Morning Briefing Bot</h3>
         <p>Includes native exported Make.com 11-module blueprint (any country/language in 10s) + 3 beginner setup fixes.</p>
         <div class="btn-row">
-          <a class="btn btn-dl" href="https://drive.google.com/file/d/1m7tM1Q1Newah-3wBVqzb4QdAI0W8Zw8I/view?usp=sharing" target="_blank" rel="noopener">⬇️ Download Kit #03 (.zip)</a>
-          <a class="btn btn-yt" href="https://youtu.be/ZdrBleCgiYk" target="_blank" rel="noopener">▶️ Setup Video</a>
+          <a class="btn btn-dl" href="https://drive.google.com/file/d/1m7tM1Q1Newah-3wBVqzb4QdAI0W8Zw8I/view?usp=sharing" target="_blank" rel="noopener">Download Kit #03 (.zip)</a>
+          <a class="btn btn-yt" href="https://youtu.be/ZdrBleCgiYk" target="_blank" rel="noopener">Setup Video</a>
         </div>
       </article>
 
       <article class="kit-card" data-kit="02" data-platform="make">
         <div class="kit-top">
-          <span class="kit-num">Kit #02</span>
-          <div class="tag-row"><span class="tag purple">Make.com</span><span class="tag green">13 Ops / Week</span><span class="tag">beehiiv</span></div>
+          <span class="kit-num mono">KIT #02</span>
+          <div class="tag-row mono"><span class="tag purple">Make.com</span><span class="tag green">13 Ops / Week</span><span class="tag">beehiiv</span></div>
         </div>
         <h3>$0 Anti-Slop AI Newsletter Engine</h3>
         <p>Includes tested Make.com blueprint, 4 verified anti-block AI RSS feeds, Jina Reader setup, and beehiiv Free guide.</p>
         <div class="btn-row">
-          <a class="btn btn-dl" href="https://drive.google.com/file/d/1qs2dpaIJ7gUKehvd8LEzNgZYcg7QXvZr/view?usp=drivesdk" target="_blank" rel="noopener">⬇️ Download Kit #02 (.zip)</a>
-          <a class="btn btn-yt" href="https://youtu.be/IP5-lXiE8T4" target="_blank" rel="noopener">▶️ Setup Video</a>
+          <a class="btn btn-dl" href="https://drive.google.com/file/d/1qs2dpaIJ7gUKehvd8LEzNgZYcg7QXvZr/view?usp=drivesdk" target="_blank" rel="noopener">Download Kit #02 (.zip)</a>
+          <a class="btn btn-yt" href="https://youtu.be/IP5-lXiE8T4" target="_blank" rel="noopener">Setup Video</a>
         </div>
       </article>
 
       <article class="kit-card" data-kit="01" data-platform="n8n">
         <div class="kit-top">
-          <span class="kit-num">Kit #01</span>
-          <div class="tag-row"><span class="tag green">n8n</span><span class="tag blue">Python $0</span><span class="tag">Sheets</span></div>
+          <span class="kit-num mono">KIT #01</span>
+          <div class="tag-row mono"><span class="tag green">n8n</span><span class="tag cyan">Python $0</span><span class="tag">Sheets</span></div>
         </div>
         <h3>YouTube Outlier &amp; Niche Radar Agent</h3>
         <p>Includes 7-node n8n JSON, Google Sheets Outlier Tracker CSV, 100-point AI validation prompt, and $0 local Python scanner.</p>
         <div class="btn-row">
-          <a class="btn btn-dl" href="https://drive.google.com/file/d/1bTFvEQdQdq_gsTL4PP_y2dL8NwFEQt25/view?usp=drivesdk" target="_blank" rel="noopener">⬇️ Download Kit #01 (.zip)</a>
-          <a class="btn btn-yt" href="https://youtu.be/8G8r_kYNovU" target="_blank" rel="noopener">▶️ Setup Video</a>
+          <a class="btn btn-dl" href="https://drive.google.com/file/d/1bTFvEQdQdq_gsTL4PP_y2dL8NwFEQt25/view?usp=drivesdk" target="_blank" rel="noopener">Download Kit #01 (.zip)</a>
+          <a class="btn btn-yt" href="https://youtu.be/8G8r_kYNovU" target="_blank" rel="noopener">Setup Video</a>
         </div>
       </article>
     </div>
 
     <div class="sec-head">
-      <h2>🛠️ Tools Needed to Run These Kits ($0 Free Tiers)</h2>
+      <h2 class="sec-title">Tools Needed to Run These Kits ($0 Free Tiers)</h2>
     </div>
 
     <div class="tool-grid">
       <div class="tool-card">
-        <div>
-          <h3>🟣 Make.com</h3>
-          <p>Start free with 1,000 operations/month — powers Kits #02 &amp; #03.</p>
-        </div>
+        <div><h3>Make.com</h3><p>Start free with 1,000 operations/month — powers Kits #02 &amp; #03.</p></div>
         <a class="tool-btn" href="https://www.make.com/en/register?pc=autostackflow" target="_blank" rel="noopener">Start Make.com Free →</a>
       </div>
       <div class="tool-card">
-        <div>
-          <h3>🐝 beehiiv</h3>
-          <p>Free up to 2,500 subscribers + 20% off upgrades.</p>
-        </div>
+        <div><h3>beehiiv</h3><p>Free up to 2,500 subscribers + 20% off upgrades.</p></div>
         <a class="tool-btn" href="https://www.beehiiv.com/?via=giang-tran" target="_blank" rel="noopener">Start beehiiv Free →</a>
       </div>
       <div class="tool-card">
-        <div>
-          <h3>⚡ n8n</h3>
-          <p>Self-host locally for $0 or use n8n Cloud for 1-click HTTPS webhooks.</p>
-        </div>
+        <div><h3>n8n</h3><p>Self-host locally for $0 or use n8n Cloud for 1-click HTTPS webhooks.</p></div>
         <a class="tool-btn" href="https://n8n.io" target="_blank" rel="noopener">Try n8n →</a>
       </div>
       <div class="tool-card">
-        <div>
-          <h3>🧠 Groq Free Vision API</h3>
-          <p>Free 0.39s Vision OCR (Qwen 3.8 27B) — no credit card required.</p>
-        </div>
+        <div><h3>Groq Free Vision API</h3><p>Free 0.398s Vision OCR (Qwen 3.8 27B) — no credit card required.</p></div>
         <a class="tool-btn" href="https://console.groq.com/keys" target="_blank" rel="noopener">Get Free API Key →</a>
       </div>
     </div>
@@ -232,13 +257,13 @@
       <p>Disclosure: Make.com and beehiiv links above are affiliate links — signing up through them supports AutoStack AI at no extra cost to you.</p>
     </footer>
   </div>
+
 <script>
   const cards = Array.from(document.querySelectorAll('.kit-card'));
   const search = document.getElementById('search-box');
   const btns = Array.from(document.querySelectorAll('.f-btn'));
   let activeFilter = 'all';
 
-  // Auto-pin the exact kit the subscriber came from via ?kit= or localStorage
   try {
     const pKit = (new URLSearchParams(window.location.search).get('kit') || '').padStart(2, '0');
     const savedKit = (pKit && pKit !== '00') ? pKit : (localStorage.getItem('autostack_last_kit') || '');
@@ -246,10 +271,11 @@
       const m = cards.find(c => c.dataset.kit === savedKit);
       if (m) {
         m.classList.add('pinned');
-        m.insertAdjacentHTML('afterbegin', '<div class="pin-banner">🎯 YOUR REQUESTED KIT — READY TO DOWNLOAD</div>');
+        m.insertAdjacentHTML('afterbegin', '<div class="pin-banner mono">YOUR REQUESTED KIT — READY TO DOWNLOAD</div>');
       }
     }
   } catch {}
+
   function applyFilter() {
     const q = (search.value || '').toLowerCase().trim();
     let visible = 0;
@@ -260,6 +286,7 @@
     });
     document.getElementById('kit-count').textContent = `${visible} Kit${visible === 1 ? '' : 's'} Ready`;
   }
+
   search.addEventListener('input', applyFilter);
   btns.forEach(b => b.addEventListener('click', () => {
     btns.forEach(x => x.classList.remove('active'));
