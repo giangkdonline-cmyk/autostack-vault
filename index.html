@@ -56,11 +56,34 @@
   .cta-primary:hover { transform: translateY(-2px); }
   .hero-note { font-size: 12px; color: #94A3B8; margin-top: 10px; }
 
-  .sec-head { display: flex; align-items: center; justify-content: space-between; margin: 28px 0 14px; }
+  .sec-head { display: flex; align-items: center; justify-content: space-between; margin: 28px 0 12px; }
   .sec-head h2 { font-size: 19px; font-weight: 900; letter-spacing: -0.2px; }
   .sec-badge {
     background: #ECFDF5; color: var(--green-dark); border: 1px solid #A7F3D0;
     font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+  }
+
+  /* Search & Filter Bar */
+  .filter-bar { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .search-input {
+    flex: 1; min-width: 180px; padding: 10px 14px; border-radius: 12px;
+    border: 1.5px solid #CBD5E1; background: #FFFFFF; font-size: 14px; font-weight: 600;
+    color: var(--dark); outline: none;
+  }
+  .search-input:focus { border-color: var(--green); }
+  .f-btn {
+    padding: 9px 14px; border-radius: 11px; border: 1.5px solid #CBD5E1;
+    background: #FFFFFF; font-size: 13px; font-weight: 800; color: var(--muted); cursor: pointer;
+  }
+  .f-btn.active { background: var(--dark); color: #FFFFFF; border-color: var(--dark); }
+  .kit-card.pinned {
+    border: 2.5px solid var(--green);
+    box-shadow: 0 12px 32px rgba(16,185,129,0.22);
+    order: -1;
+  }
+  .pin-banner {
+    display: inline-block; background: #10B981; color: #0F172A; font-size: 11px; font-weight: 900;
+    padding: 3px 10px; border-radius: 999px; margin-bottom: 8px;
   }
 
   .kit-grid { display: flex; flex-direction: column; gap: 14px; }
@@ -121,11 +144,18 @@
 
     <div class="sec-head">
       <h2>📦 Inside The Free Workflow Vault</h2>
-      <span class="sec-badge">5 Kits Included</span>
+      <span class="sec-badge" id="kit-count">5 Kits Included</span>
     </div>
 
-    <div class="kit-grid">
-      <article class="kit-card">
+    <div class="filter-bar">
+      <input class="search-input" id="search-box" type="search" placeholder="Search kits (e.g. gmail, receipt, telegram)..." />
+      <button class="f-btn active" data-filter="all">All</button>
+      <button class="f-btn" data-filter="n8n">n8n</button>
+      <button class="f-btn" data-filter="make">Make.com</button>
+    </div>
+
+    <div class="kit-grid" id="kit-grid">
+      <article class="kit-card" data-kit="05" data-platform="n8n">
         <div class="kit-top">
           <span class="kit-num">Kit #05 • Latest</span>
           <div class="tag-row"><span class="tag green">n8n</span><span class="tag blue">Gmail Drafts Only</span><span class="tag">$0</span></div>
@@ -138,7 +168,7 @@
         </div>
       </article>
 
-      <article class="kit-card">
+      <article class="kit-card" data-kit="04" data-platform="n8n">
         <div class="kit-top">
           <span class="kit-num">Kit #04</span>
           <div class="tag-row"><span class="tag green">n8n</span><span class="tag blue">0.398s Groq OCR</span><span class="tag">$0</span></div>
@@ -151,7 +181,7 @@
         </div>
       </article>
 
-      <article class="kit-card">
+      <article class="kit-card" data-kit="03" data-platform="make">
         <div class="kit-top">
           <span class="kit-num">Kit #03</span>
           <div class="tag-row"><span class="tag purple">Make.com</span><span class="tag green">11 Ops / Day</span><span class="tag">$0</span></div>
@@ -164,7 +194,7 @@
         </div>
       </article>
 
-      <article class="kit-card">
+      <article class="kit-card" data-kit="02" data-platform="make">
         <div class="kit-top">
           <span class="kit-num">Kit #02</span>
           <div class="tag-row"><span class="tag purple">Make.com</span><span class="tag green">13 Ops / Week</span><span class="tag">beehiiv</span></div>
@@ -177,7 +207,7 @@
         </div>
       </article>
 
-      <article class="kit-card">
+      <article class="kit-card" data-kit="01" data-platform="n8n">
         <div class="kit-top">
           <span class="kit-num">Kit #01</span>
           <div class="tag-row"><span class="tag green">n8n</span><span class="tag blue">Python $0</span><span class="tag">Sheets</span></div>
@@ -235,5 +265,43 @@
       <p style="margin-top:8px;">Disclosure: Some tool links above (Make.com and beehiiv) are affiliate links. If you sign up through them, I may earn a commission at no extra cost to you — helping keep every tested workflow blueprint 100% free.</p>
     </footer>
   </div>
+<script>
+  const cards = Array.from(document.querySelectorAll('.kit-card'));
+  const search = document.getElementById('search-box');
+  const btns = Array.from(document.querySelectorAll('.f-btn'));
+  let activeFilter = 'all';
+
+  // Auto-pin kit if visitor arrived via ?kit=05
+  const params = new URLSearchParams(window.location.search);
+  const targetKit = (params.get('kit') || '').padStart(2, '0');
+  if (targetKit && targetKit !== '00') {
+    const match = cards.find(c => c.dataset.kit === targetKit);
+    if (match) {
+      match.classList.add('pinned');
+      match.insertAdjacentHTML('afterbegin', '<div class="pin-banner">🎯 FROM THE VIDEO YOU JUST WATCHED</div>');
+    }
+  }
+
+  function applyFilter() {
+    const q = (search.value || '').toLowerCase().trim();
+    let visible = 0;
+    cards.forEach(c => {
+      const platOk = activeFilter === 'all' || c.dataset.platform === activeFilter;
+      const textOk = !q || c.textContent.toLowerCase().includes(q);
+      const show = platOk && textOk;
+      c.style.display = show ? '' : 'none';
+      if (show) visible++;
+    });
+    document.getElementById('kit-count').textContent = `${visible} Kit${visible === 1 ? '' : 's'} Shown`;
+  }
+
+  search.addEventListener('input', applyFilter);
+  btns.forEach(b => b.addEventListener('click', () => {
+    btns.forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    activeFilter = b.dataset.filter;
+    applyFilter();
+  }));
+</script>
 </body>
 </html>
