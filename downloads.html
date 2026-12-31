@@ -326,7 +326,8 @@
           Report a Broken Kit
         </button>
       </div>
-      <div class="req-form" id="req-form">
+      <form class="req-form" id="req-form">
+        <input type="checkbox" name="botcheck" style="display:none;" tabindex="-1" autocomplete="off" />
         <div class="req-row">
           <select class="req-field" id="req-select-1" aria-label="Category or Kit"></select>
           <select class="req-field" id="req-select-2" aria-label="Platform">
@@ -335,13 +336,13 @@
             <option value="Either">Platform: Whichever is $0 &amp; simpler</option>
           </select>
         </div>
-        <textarea class="req-field" id="req-details" placeholder="Describe the workflow you want built or paste the error code you hit..."></textarea>
+        <input type="email" class="req-field" id="req-email" placeholder="Your email (optional — get notified when we ship/patch this kit)" />
+        <textarea class="req-field" id="req-details" required placeholder="Describe the workflow you want built or paste the error code you hit..."></textarea>
         <div class="req-actions">
-          <a class="btn btn-dl" id="btn-submit-gh" href="https://github.com/giangkdonline-cmyk/autostack-vault/issues/new" target="_blank" rel="noopener">Submit Request (1-Click GitHub) →</a>
-          <button type="button" class="btn btn-yt" id="btn-copy-req">Copy to Paste in YouTube / Email</button>
+          <button type="submit" class="btn btn-dl" id="btn-submit-form">Send Request to $0 Reality Lab →</button>
         </div>
-        <div class="req-msg" id="req-msg"></div>
-      </div>
+        <div class="req-msg" id="req-msg" role="status" aria-live="polite"></div>
+      </form>
     </section>
 
     <footer class="footer">
@@ -386,18 +387,18 @@
     applyFilter();
   }));
 
-  // Request a $0 Workflow / Report Broken Kit
+  // Request a $0 Workflow / Report Broken Kit (Web3Forms direct inbox delivery)
   (function initFeedback() {
     const tabReq = document.getElementById('tab-req');
     const tabBug = document.getElementById('tab-bug');
     const form = document.getElementById('req-form');
     const sel1 = document.getElementById('req-select-1');
     const sel2 = document.getElementById('req-select-2');
+    const emailEl = document.getElementById('req-email');
     const details = document.getElementById('req-details');
-    const btnGh = document.getElementById('btn-submit-gh');
-    const btnCopy = document.getElementById('btn-copy-req');
+    const btnSubmit = document.getElementById('btn-submit-form');
     const msg = document.getElementById('req-msg');
-    if (!tabReq || !tabBug) return;
+    if (!tabReq || !tabBug || !form) return;
 
     let mode = 'request';
     const REQ_OPTS = [
@@ -415,14 +416,6 @@
       'Kit #01 — YouTube Outlier & Niche Radar'
     ];
 
-    function buildPayload() {
-      const tag = mode === 'bug' ? '[BROKEN KIT]' : '[WORKFLOW REQUEST]';
-      const title = `${tag} ${sel1.value} (${sel2.value})`;
-      const body = `${tag}\nItem: ${sel1.value}\nPlatform: ${sel2.value}\nDetails:\n${(details.value || '').trim() || '(describe your workflow or error here)'}`;
-      btnGh.href = `https://github.com/giangkdonline-cmyk/autostack-vault/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
-      return body;
-    }
-
     function openMode(next) {
       mode = next;
       tabReq.classList.toggle('active', mode === 'request');
@@ -432,21 +425,60 @@
       details.placeholder = mode === 'bug'
         ? 'Paste the node name & error code (e.g., Node 5 HTTP 404 or Gmail OAuth mismatch)...'
         : 'Describe the repetitive task costing you 3+ hrs/week (e.g., Auto-chase unpaid invoices in Google Sheets)...';
-      btnGh.textContent = mode === 'bug' ? 'Submit Bug Report (1-Click GitHub) →' : 'Submit Request (1-Click GitHub) →';
+      btnSubmit.textContent = mode === 'bug' ? 'Send Bug Report to Lab →' : 'Send Request to $0 Reality Lab →';
       msg.textContent = '';
-      buildPayload();
     }
 
     tabReq.addEventListener('click', () => openMode('request'));
     tabBug.addEventListener('click', () => openMode('bug'));
-    [sel1, sel2, details].forEach(el => el.addEventListener('input', buildPayload));
-    btnCopy.addEventListener('click', async () => {
-      const text = buildPayload();
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const text = (details.value || '').trim();
+      if (!text) {
+        msg.style.color = '#DC2626';
+        msg.textContent = 'Please describe your workflow or error first.';
+        return;
+      }
+      btnSubmit.disabled = true;
+      const origLabel = btnSubmit.textContent;
+      btnSubmit.textContent = 'Sending...';
+      msg.textContent = '';
       try {
-        await navigator.clipboard.writeText(text);
-        msg.textContent = '✅ Copied! Paste into any AutoStack AI YouTube comment or reply to our newsletter email.';
-      } catch {
-        msg.textContent = 'Select and copy your request, or use the 1-Click GitHub button.';
+        const tag = mode === 'bug' ? '[BROKEN KIT]' : '[WORKFLOW REQUEST]';
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({
+            access_key: '5157064a-4c07-4116-94c8-ab4c5c78291e',
+            subject: `${tag} ${sel1.value} (${sel2.value})`,
+            from_name: 'AutoStack AI Vault',
+            replyto: (emailEl.value || '').trim() || undefined,
+            type: mode,
+            category_or_kit: sel1.value,
+            platform: sel2.value,
+            user_email: (emailEl.value || '').trim() || 'Not provided',
+            page: window.location.pathname,
+            message: text
+          })
+        });
+        const data = await res.json();
+        if (data.success) {
+          msg.style.color = '#047857';
+          msg.textContent = mode === 'bug'
+            ? 'Report received! We will test and patch this kit ASAP.'
+            : 'Request received! Top workflows get live-tested and added to the Vault free.';
+          details.value = '';
+          emailEl.value = '';
+        } else {
+          throw new Error(data.message || 'Submission failed');
+        }
+      } catch (err) {
+        msg.style.color = '#DC2626';
+        msg.textContent = 'Could not send right now. Please try again in a moment.';
+      } finally {
+        btnSubmit.disabled = false;
+        btnSubmit.textContent = origLabel;
       }
     });
   })();
