@@ -271,16 +271,21 @@
   const btns = Array.from(document.querySelectorAll('.f-btn'));
   let activeFilter = 'all';
 
-  // Auto-pin kit if visitor arrived via ?kit=05
+  // Auto-pin kit if visitor arrived via ?kit=05 and remember it for /downloads.html
   const params = new URLSearchParams(window.location.search);
   const targetKit = (params.get('kit') || '').padStart(2, '0');
   if (targetKit && targetKit !== '00') {
+    try { localStorage.setItem('autostack_last_kit', targetKit); } catch {}
     const match = cards.find(c => c.dataset.kit === targetKit);
     if (match) {
       match.classList.add('pinned');
       match.insertAdjacentHTML('afterbegin', '<div class="pin-banner">🎯 FROM THE VIDEO YOU JUST WATCHED</div>');
     }
   }
+  cards.forEach(c => {
+    const u = c.querySelector('.btn-unlock');
+    if (u) u.addEventListener('click', () => { try { localStorage.setItem('autostack_last_kit', c.dataset.kit); } catch {} });
+  });
 
   function applyFilter() {
     const q = (search.value || '').toLowerCase().trim();

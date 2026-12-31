@@ -61,6 +61,8 @@
     background: #FFFFFF; font-size: 13px; font-weight: 800; color: var(--muted); cursor: pointer;
   }
   .f-btn.active { background: var(--dark); color: #FFFFFF; border-color: var(--dark); }
+  .kit-card.pinned { border: 2.5px solid var(--green); box-shadow: 0 12px 32px rgba(16,185,129,0.22); order: -1; }
+  .pin-banner { display: inline-block; background: #10B981; color: #0F172A; font-size: 11px; font-weight: 900; padding: 3px 10px; border-radius: 999px; margin-bottom: 8px; }
 
   .kit-grid { display: flex; flex-direction: column; gap: 14px; }
   .kit-card {
@@ -235,6 +237,19 @@
   const search = document.getElementById('search-box');
   const btns = Array.from(document.querySelectorAll('.f-btn'));
   let activeFilter = 'all';
+
+  // Auto-pin the exact kit the subscriber came from via ?kit= or localStorage
+  try {
+    const pKit = (new URLSearchParams(window.location.search).get('kit') || '').padStart(2, '0');
+    const savedKit = (pKit && pKit !== '00') ? pKit : (localStorage.getItem('autostack_last_kit') || '');
+    if (savedKit) {
+      const m = cards.find(c => c.dataset.kit === savedKit);
+      if (m) {
+        m.classList.add('pinned');
+        m.insertAdjacentHTML('afterbegin', '<div class="pin-banner">🎯 YOUR REQUESTED KIT — READY TO DOWNLOAD</div>');
+      }
+    }
+  } catch {}
   function applyFilter() {
     const q = (search.value || '').toLowerCase().trim();
     let visible = 0;
