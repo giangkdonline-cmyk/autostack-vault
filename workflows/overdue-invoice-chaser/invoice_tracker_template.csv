@@ -1,0 +1,6 @@
+invoice_id,client_name,client_email,project_name,amount_usd,due_date,status,last_reminded_date,payment_link
+INV-1041,Brightleaf Studio,billing@brightleaf.example.com,Brand Landing Page Sprint,1200.00,2026-12-20,PAID,2026-12-22,https://pay.example.com/inv-1041
+INV-1042,Harborline Coffee,ops@harborline.example.com,Monthly SEO Audit,650.00,2026-12-28,UNPAID,,https://pay.example.com/inv-1042
+INV-1043,Northpeak Labs,ap@northpeak.example.com,n8n Webhook Integration,950.00,2026-12-21,UNPAID,2026-12-30,https://pay.example.com/inv-1043
+INV-1044,Cedar & Co.,finance@cedarco.example.com,Q4 Analytics Dashboard,1400.00,2026-12-20,UNPAID,2026-12-25,https://pay.example.com/inv-1044
+INV-1045,Summit Freight,accounts@summitfreight.example.com,CRM Automation Setup,1850.00,2026-12-11,UNPAID,2026-12-23,https://pay.example.com/inv-1045

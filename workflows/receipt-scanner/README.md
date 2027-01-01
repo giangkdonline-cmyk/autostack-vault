@@ -1,6 +1,6 @@
 # 5-Minute Setup Guide — $0 AI Receipt Scanner Agent (n8n + Groq Vision)
 
-This kit turns any receipt photo (`.jpg`, `.png`, `.webp`) into a verified, math-checked row in Google Sheets — using **$0 paid OCR APIs** (powered by **Groq Free Vision — Llama 4 Scout**, 1,000 free requests/day, zero credit card required).
+This kit turns any receipt photo (`.jpg`, `.png`, `.webp`) into a verified, math-checked row in Google Sheets — using **$0 paid OCR APIs** (powered by **Groq Free Vision — `qwen/qwen3.8-27b`**, zero credit card required).
 
 ## What's Inside This Kit
 1. `n8n_receipt_scanner_agent.json` — 1-click n8n workflow (works on both Local n8n and n8n Cloud).

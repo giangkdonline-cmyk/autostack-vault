@@ -1,0 +1,248 @@
+{
+  "name": "AutoStack AI — $0 Overdue Invoice & Quote Chaser (Make.com · 8 Modules · Drafts Only)",
+  "flow": [
+    {
+      "id": 1,
+      "module": "util:SetVariables",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "variables": [
+          {
+            "name": "test_mode",
+            "value": "true"
+          },
+          {
+            "name": "sender_name",
+            "value": "Alex Rivera"
+          },
+          {
+            "name": "cooldown_days",
+            "value": "5"
+          },
+          {
+            "name": "groq_api_key",
+            "value": "PASTE_YOUR_FREE_GROQ_API_KEY_HERE"
+          },
+          {
+            "name": "groq_model",
+            "value": "qwen/qwen3.8-27b"
+          },
+          {
+            "name": "today_iso",
+            "value": "{{formatDate(now; \"YYYY-MM-DD\")}}"
+          }
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "1. Config ($0 Groq Key + 10s Test Mode)"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "json:ParseJSON",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "json": "{\"invoices\":[{\"invoice_id\":\"INV-1041\",\"client_name\":\"Brightleaf Studio\",\"client_email\":\"billing@brightleaf.example.com\",\"project_name\":\"Brand Landing Page Sprint\",\"amount_usd\":1200.00,\"days_overdue\":12,\"status\":\"PAID\",\"days_since_last_reminder\":10,\"payment_link\":\"https://pay.example.com/inv-1041\"},{\"invoice_id\":\"INV-1042\",\"client_name\":\"Harborline Coffee\",\"client_email\":\"ops@harborline.example.com\",\"project_name\":\"Monthly SEO Audit\",\"amount_usd\":650.00,\"days_overdue\":4,\"status\":\"UNPAID\",\"days_since_last_reminder\":999,\"payment_link\":\"https://pay.example.com/inv-1042\"},{\"invoice_id\":\"INV-1043\",\"client_name\":\"Northpeak Labs\",\"client_email\":\"ap@northpeak.example.com\",\"project_name\":\"n8n Webhook Integration\",\"amount_usd\":950.00,\"days_overdue\":11,\"status\":\"UNPAID\",\"days_since_last_reminder\":2,\"payment_link\":\"https://pay.example.com/inv-1043\"},{\"invoice_id\":\"INV-1044\",\"client_name\":\"Cedar & Co.\",\"client_email\":\"finance@cedarco.example.com\",\"project_name\":\"Q4 Analytics Dashboard\",\"amount_usd\":1400.00,\"days_overdue\":12,\"status\":\"UNPAID\",\"days_since_last_reminder\":7,\"payment_link\":\"https://pay.example.com/inv-1044\"},{\"invoice_id\":\"INV-1045\",\"client_name\":\"Summit Freight\",\"client_email\":\"accounts@summitfreight.example.com\",\"project_name\":\"CRM Automation Setup\",\"amount_usd\":1850.00,\"days_overdue\":21,\"status\":\"UNPAID\",\"days_since_last_reminder\":9,\"payment_link\":\"https://pay.example.com/inv-1045\"}]}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0,
+          "name": "2. Built-in 10s Test Mode Payload (Swap with Google Sheets in Live Mode)"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "builtin:BasicFeeder",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "array": "{{2.invoices}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0,
+          "name": "3. Iterate Each Invoice Row"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "module": "util:SetVariables",
+      "version": 1,
+      "parameters": {},
+      "filter": {
+        "name": "Layer 1 Guardrail: UNPAID + Overdue + 5-Day Cooldown Lock",
+        "conditions": [
+          [
+            {
+              "a": "{{3.status}}",
+              "b": "UNPAID",
+              "o": "text:equal"
+            },
+            {
+              "a": "{{3.days_overdue}}",
+              "b": "1",
+              "o": "number:greaterOrEqual"
+            },
+            {
+              "a": "{{3.days_since_last_reminder}}",
+              "b": "{{1.cooldown_days}}",
+              "o": "number:greaterOrEqual"
+            }
+          ]
+        ]
+      },
+      "mapper": {
+        "variables": [
+          {
+            "name": "tone_tier",
+            "value": "{{if(3.days_overdue <= 7; \"FRIENDLY_NUDGE\"; if(3.days_overdue <= 14; \"FIRM_REMINDER\"; \"FINAL_NOTICE\"))}}"
+          },
+          {
+            "name": "exact_amount_str",
+            "value": "${{formatNumber(3.amount_usd; 2; \".\"; \",\")}}"
+          }
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 900,
+          "y": 0,
+          "name": "4. Tone Tier Escalation & Exact Amount Lock"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "module": "util:FunctionSleep",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "duration": 2
+      },
+      "metadata": {
+        "designer": {
+          "x": 1200,
+          "y": 0,
+          "name": "5. Free-Tier Rate-Limit Guard (2s Sleep for Groq 10 RPM)"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "module": "http:ActionSendData",
+      "version": 3,
+      "parameters": {
+        "handleErrors": true,
+        "useNewZLibDeCompress": true
+      },
+      "mapper": {
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "method": "post",
+        "headers": [
+          {
+            "name": "Authorization",
+            "value": "Bearer {{1.groq_api_key}}"
+          },
+          {
+            "name": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "bodyType": "raw",
+        "contentType": "application/json",
+        "parseResponse": true,
+        "data": "{\"model\":\"{{1.groq_model}}\",\"temperature\":0.15,\"response_format\":{\"type\":\"json_object\"},\"messages\":[{\"role\":\"system\",\"content\":\"You are a calm, professional billing assistant. Return ONLY valid JSON with keys: subject, body. Never invent discounts, late-fee waivers, or legal threats. You MUST include the exact invoice_id, exact_amount_str, and payment_link verbatim. Keep body under 95 words.\"},{\"role\":\"user\",\"content\":\"Draft a {{4.tone_tier}} email to {{3.client_name}} for invoice {{3.invoice_id}} ({{3.project_name}}), amount {{4.exact_amount_str}}, {{3.days_overdue}} days overdue. Payment link: {{3.payment_link}}. Sign as {{1.sender_name}}.\"}]}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 1500,
+          "y": 0,
+          "name": "6. Layer 2: Groq Free LLM Draft Generator (Strict JSON)"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "module": "json:ParseJSON",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "json": "{{6.data.choices[1].message.content}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 1800,
+          "y": 0,
+          "name": "7. Parse AI JSON & Verify Exact Amount"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "module": "google-email:ActionCreateDraft",
+      "version": 2,
+      "parameters": {},
+      "filter": {
+        "name": "Layer 3 Guardrail: Exact Amount & Invoice ID Must Match Verbatim",
+        "conditions": [
+          [
+            {
+              "a": "{{7.body}}",
+              "b": "{{4.exact_amount_str}}",
+              "o": "text:contain"
+            },
+            {
+              "a": "{{7.body}}",
+              "b": "{{3.invoice_id}}",
+              "o": "text:contain"
+            }
+          ]
+        ]
+      },
+      "mapper": {
+        "to": [
+          "{{3.client_email}}"
+        ],
+        "subject": "{{7.subject}}",
+        "content": "{{7.body}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 2100,
+          "y": 0,
+          "name": "8. Layer 3: Save to Gmail Drafts ONLY (Never Auto-Sends)"
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "autoCommitTriggerLast": true,
+      "sequential": true,
+      "slots": null,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false,
+      "freshVariables": false
+    },
+    "designer": {
+      "orphans": []
+    },
+    "zone": "us2.make.com"
+  }
+}
